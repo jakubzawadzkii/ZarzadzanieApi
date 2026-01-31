@@ -1,0 +1,89 @@
+﻿<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Zarządzanie Zasobami</title>
+    <style>
+        body {
+            margin: 40px;
+        }
+
+        h2 {
+            border-bottom: 1px solid;
+            padding-bottom: 10px;
+        }
+
+        .row {
+            border: 1px solid;
+            padding: 15px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .qty {
+            font-weight: bold;
+            color: red;
+        }
+
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+            border: 1px solid;
+            border-radius: 4px;
+            background: white;
+        }
+
+            button:hover {
+                background: #f0f0f0;
+            }
+
+        .btn-take {
+            color: red;
+        }
+
+        .btn-return {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <h2>Magazyn Sprzętu IT</h2>
+    <div id="lista">Wczytywanie...</div>
+
+    <script>
+        async function odswiez() {
+            try {
+                const r = await fetch('/api/inventory');
+                const dane = await r.json();
+
+                let html = "";
+                dane.forEach(i => {
+                    html += `
+                        <div class="row">
+                            <div>
+                                <b>${i.name}</b> — Dostępne: <span class="qty">${i.quantity}</span>
+                            </div>
+                            <div>
+                                <button class="btn-take" onclick="akcja(${i.id}, 'take')" ${i.quantity <= 0 ? 'disabled' : ''}>Pobierz</button>
+                                <button class="btn-return" onclick="akcja(${i.id}, 'return')">Oddaj</button>
+                            </div>
+                        </div>`;
+                });
+                document.getElementById('lista').innerHTML = html;
+            } catch (e) {
+                document.getElementById('lista').innerHTML = "Błąd.";
+            }
+        }
+
+        async function akcja(id, typ) {
+            const url = `/api/inventory/${id}/${typ}`;
+            await fetch(url, { method: 'POST' });
+            odswiez();
+        }
+
+        odswiez();
+    </script>
+</body>
+</html>
